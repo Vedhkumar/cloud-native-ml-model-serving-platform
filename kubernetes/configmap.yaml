@@ -1,0 +1,28 @@
+# =============================================================================
+# ConfigMap — Model Serving Configuration
+# =============================================================================
+# Externalises application configuration from the container image.
+# Changes to this ConfigMap can be rolled out by restarting pods WITHOUT
+# rebuilding the Docker image.
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-serving-config
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: config
+data:
+  # Model configuration
+  MODEL_NAME: "iris-classifier"
+  MODEL_VERSION: "v1"
+  MODEL_PATH: "/app/models/model.pkl"
+
+  # Server configuration
+  SERVER_PORT: "8080"
+  LOG_LEVEL: "INFO"
+
+  # Feature flags
+  ENABLE_METRICS: "true"
+  ENABLE_CORS: "false"

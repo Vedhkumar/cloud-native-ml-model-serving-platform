@@ -1,0 +1,95 @@
+# =============================================================================
+# Ingress — ML Model Serving Platform
+# =============================================================================
+# Configures an AWS ALB Ingress for routing external HTTPS traffic to the
+# model-serving service. Uses the AWS Load Balancer Controller.
+#
+# Features:
+# - TLS termination at the ALB
+# - Path-based routing to inference endpoints
+# - Health check configuration aligned with K8s readiness probes
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: model-serving-ingress
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: ingress
+  annotations:
+    # AWS ALB Ingress Controller annotations
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+
+    # Health check configuration (must match readiness probe)
+    alb.ingress.kubernetes.io/healthcheck-path: /ready
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "3"
+
+    # Sticky sessions for stateful inference (if needed)
+    alb.ingress.kubernetes.io/target-group-attributes: stickiness.enabled=false
+
+    # Tags for the ALB
+    alb.ingress.kubernetes.io/tags: Environment=dev,Project=ml-serving-platform
+spec:
+  rules:
+    - http:
+        paths:
+          # ---- Inference Endpoint ----
+          - path: /predict
+            pathType: Prefix
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80
+
+          # ---- Health Endpoints ----
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80
+
+          - path: /ready
+            pathType: Exact
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80
+
+          # ---- Model Info ----
+          - path: /model
+            pathType: Prefix
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80
+
+          # ---- Metrics (restrict in production) ----
+          - path: /metrics
+            pathType: Exact
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80
+
+          # ---- Root / Docs ----
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: model-serving
+                port:
+                  number: 80

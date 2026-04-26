@@ -1,0 +1,58 @@
+# =============================================================================
+# Service — ML Model Serving
+# =============================================================================
+# ClusterIP service for internal routing. Paired with an Ingress or
+# LoadBalancer for external access.
+#
+# The service routes traffic only to pods that pass the readiness probe,
+# ensuring in-flight requests never hit a pod still loading its model.
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-serving
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: inference
+  annotations:
+    # For AWS ALB Ingress Controller
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: inference
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http  # References the named port on the container (8080)
+
+---
+# =============================================================================
+# Internal ClusterIP Service — for inter-service communication
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-serving-internal
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: inference
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: inference
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: http

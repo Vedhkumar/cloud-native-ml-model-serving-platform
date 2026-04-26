@@ -1,0 +1,25 @@
+# =============================================================================
+# Pod Disruption Budget (PDB)
+# =============================================================================
+# Ensures a minimum number of model-serving pods remain available during
+# voluntary disruptions:
+# - Cluster upgrades
+# - Node drains
+# - Deployment rollouts triggered by kubectl
+#
+# With minAvailable: 1 and 2+ replicas, at least 1 pod always serves traffic.
+# =============================================================================
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: model-serving-pdb
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: model-serving
+      app.kubernetes.io/component: inference

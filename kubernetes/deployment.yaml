@@ -1,0 +1,169 @@
+# =============================================================================
+# Deployment — ML Model Serving
+# =============================================================================
+# Production-grade Deployment with:
+# - Rolling update strategy for zero-downtime deployments
+# - Liveness and readiness probes mapped to FastAPI health endpoints
+# - Resource requests/limits for QoS and HPA metrics
+# - Pod anti-affinity for high availability across nodes
+# - Security context (non-root, read-only filesystem)
+# - ConfigMap-driven configuration for model version swapping
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-serving
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: inference
+    app.kubernetes.io/version: "v1"
+    app.kubernetes.io/managed-by: kubectl
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+spec:
+  # ---- Replica Count ----
+  # Managed by HPA in production; this is the baseline.
+  replicas: 2
+
+  # ---- Rolling Update Strategy ----
+  # maxSurge: 1       → At most 1 extra pod during rollout
+  # maxUnavailable: 0 → Zero downtime — old pods stay until new ones are ready
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  # ---- Selector ----
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: model-serving
+      app.kubernetes.io/component: inference
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: model-serving
+        app.kubernetes.io/component: inference
+        app.kubernetes.io/version: "v1"
+      annotations:
+        # Force rolling restart when ConfigMap changes
+        checksum/config: "PLACEHOLDER_CHECKSUM"
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      # ---- Service Account ----
+      serviceAccountName: model-serving-sa
+
+      # ---- Security Context (Pod-Level) ----
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+      # ---- Pod Anti-Affinity ----
+      # Spread replicas across different nodes for HA.
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values:
+                        - model-serving
+                topologyKey: "kubernetes.io/hostname"
+
+      # ---- Node Selector ----
+      # Schedule only on nodes labelled for ML inference workloads.
+      nodeSelector:
+        role: ml-inference
+
+      # ---- Termination Grace Period ----
+      # Give in-flight requests time to complete during shutdown.
+      terminationGracePeriodSeconds: 60
+
+      containers:
+        - name: model-server
+          # Replace <ACCOUNT_ID> and <REGION> with actual values
+          image: "<ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ml-serving-platform/ml-model-server:v1"
+          imagePullPolicy: Always
+
+          # ---- Ports ----
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          # ---- Environment Variables from ConfigMap ----
+          envFrom:
+            - configMapRef:
+                name: model-serving-config
+
+          # ---- Resource Requests & Limits ----
+          # requests: Scheduler uses these for placement decisions & HPA metrics
+          # limits:   Hard ceiling — OOMKilled if exceeded
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+
+          # ---- Liveness Probe ----
+          # Checks if the process is alive. Restarts the container on failure.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # ---- Readiness Probe ----
+          # Checks if the model is loaded and ready for traffic.
+          # Pod is removed from Service endpoints until this passes.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # ---- Startup Probe ----
+          # Gives the model time to load on cold start (especially large models).
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 30  # 30 * 5s = up to 150s for model loading
+
+          # ---- Security Context (Container-Level) ----
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false  # Set to true if model is in a volume
+            capabilities:
+              drop:
+                - ALL
+
+          # ---- Volume Mounts ----
+          volumeMounts:
+            - name: tmp-volume
+              mountPath: /tmp
+
+      # ---- Volumes ----
+      volumes:
+        - name: tmp-volume
+          emptyDir:
+            sizeLimit: 100Mi

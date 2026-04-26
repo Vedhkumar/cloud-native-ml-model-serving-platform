@@ -1,0 +1,61 @@
+# =============================================================================
+# .gitignore — Cloud-Native ML Model Serving Platform
+# =============================================================================
+
+# ---- Terraform ----
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl
+terraform/crash.log
+terraform/*.tfplan
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+.venv/
+venv/
+env/
+
+# ---- ML Models (generated during build) ----
+app/models/
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.onnx
+
+# ---- Docker ----
+docker-compose.override.yml
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Secrets ----
+*.pem
+*.key
+.env
+.env.local
+.env.production
+
+# ---- Logs ----
+*.log
+logs/
+
+EXPLANATION.md

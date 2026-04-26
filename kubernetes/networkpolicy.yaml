@@ -1,0 +1,60 @@
+# =============================================================================
+# Network Policy — ML Serving Namespace
+# =============================================================================
+# Restricts ingress traffic to the model-serving pods:
+# - Only allows traffic on port 8080 (inference API)
+# - Allows traffic from within the ml-serving namespace
+# - Allows traffic from kube-system (for probes and metrics collection)
+# - Denies all other ingress by default
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-serving-netpol
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/name: model-serving
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: model-serving
+  policyTypes:
+    - Ingress
+
+  ingress:
+    # Allow traffic from within the ml-serving namespace
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ml-serving
+      ports:
+        - protocol: TCP
+          port: 8080
+
+    # Allow traffic from kube-system (metrics-server, probes)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: TCP
+          port: 8080
+
+    # Allow traffic from monitoring namespace (Prometheus scraping)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080
+
+    # Allow ingress controller traffic
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080

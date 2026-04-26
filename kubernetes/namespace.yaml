@@ -1,0 +1,16 @@
+# =============================================================================
+# Kubernetes Namespace
+# =============================================================================
+# Dedicated namespace for ML serving workloads. Isolates resources, RBAC
+# policies, and network policies from other cluster workloads.
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ml-serving
+  labels:
+    app.kubernetes.io/name: ml-serving-platform
+    app.kubernetes.io/part-of: ml-platform
+    environment: dev
+  annotations:
+    description: "Namespace for ML model serving workloads"
