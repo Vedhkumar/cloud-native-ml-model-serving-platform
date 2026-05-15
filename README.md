@@ -30,16 +30,16 @@ A **production-grade, cloud-native ML inference platform** deployed on AWS EKS w
 
 ### Key Capabilities
 
-| Feature | Description |
-|---------|-------------|
-| **🏗️ Full IaC** | VPC, networking, IAM, EKS cluster — all provisioned via Terraform |
-| **📦 Container Registry** | ECR with image scanning, immutable tags, and lifecycle policies |
-| **⚡ Auto-Scaling** | HPA with CPU/memory metrics for elastic inference capacity |
-| **🔄 Zero-Downtime Deploys** | Rolling updates with maxSurge=1, maxUnavailable=0 |
-| **🔀 Model Versioning** | Rapid model swap-out with automatic rollback on failure |
-| **🔒 Security** | Non-root containers, IRSA, network policies, read-only filesystems |
-| **📊 Observability** | Prometheus metrics, structured JSON logging, health probes |
-| **🛡️ High Availability** | Pod anti-affinity, PDBs, multi-AZ node placement |
+| Feature                      | Description                                                        |
+| ---------------------------- | ------------------------------------------------------------------ |
+| **🏗️ Full IaC**              | VPC, networking, IAM, EKS cluster — all provisioned via Terraform  |
+| **📦 Container Registry**    | ECR with image scanning, immutable tags, and lifecycle policies    |
+| **⚡ Auto-Scaling**          | HPA with CPU/memory metrics for elastic inference capacity         |
+| **🔄 Zero-Downtime Deploys** | Rolling updates with maxSurge=1, maxUnavailable=0                  |
+| **🔀 Model Versioning**      | Rapid model swap-out with automatic rollback on failure            |
+| **🔒 Security**              | Non-root containers, IRSA, network policies, read-only filesystems |
+| **📊 Observability**         | Prometheus metrics, structured JSON logging, health probes         |
+| **🛡️ High Availability**     | Pod anti-affinity, PDBs, multi-AZ node placement                   |
 
 ---
 
@@ -136,18 +136,18 @@ cloud-native-ml-model-serving-platform/
 
 ### Prerequisites
 
-| Tool | Version | Purpose |
-|------|---------|---------|
-| **AWS CLI** | v2+ | AWS authentication and resource management |
-| **Terraform** | v1.5+ | Infrastructure provisioning |
-| **Docker** | v24+ | Container image building |
-| **kubectl** | v1.28+ | Kubernetes cluster management |
-| **Python** | v3.11+ | ML model training (local dev only) |
+| Tool          | Version | Purpose                                    |
+| ------------- | ------- | ------------------------------------------ |
+| **AWS CLI**   | v2+     | AWS authentication and resource management |
+| **Terraform** | v1.5+   | Infrastructure provisioning                |
+| **Docker**    | v24+    | Container image building                   |
+| **kubectl**   | v1.28+  | Kubernetes cluster management              |
+| **Python**    | v3.11+  | ML model training (local dev only)         |
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/cloud-native-ml-model-serving-platform.git
+git clone https://github.com/Vedhkumar/cloud-native-ml-model-serving-platform.git
 cd cloud-native-ml-model-serving-platform
 ```
 
@@ -238,15 +238,15 @@ curl -X POST http://<ENDPOINT>/predict \
 
 ## 📊 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/` | Service identity and metadata |
-| `GET` | `/health` | Liveness probe (is the server running?) |
-| `GET` | `/ready` | Readiness probe (is the model loaded?) |
-| `POST` | `/predict` | Run inference on input features |
-| `GET` | `/model/info` | Current model metadata |
-| `GET` | `/metrics` | Prometheus metrics |
-| `GET` | `/docs` | Interactive Swagger UI |
+| Method | Endpoint      | Description                             |
+| ------ | ------------- | --------------------------------------- |
+| `GET`  | `/`           | Service identity and metadata           |
+| `GET`  | `/health`     | Liveness probe (is the server running?) |
+| `GET`  | `/ready`      | Readiness probe (is the model loaded?)  |
+| `POST` | `/predict`    | Run inference on input features         |
+| `GET`  | `/model/info` | Current model metadata                  |
+| `GET`  | `/metrics`    | Prometheus metrics                      |
+| `GET`  | `/docs`       | Interactive Swagger UI                  |
 
 ### Example Prediction Request
 
@@ -270,7 +270,7 @@ curl -X POST http://<ENDPOINT>/predict \
   "probabilities": [
     [0.97, 0.02, 0.01],
     [0.01, 0.94, 0.05],
-    [0.00, 0.08, 0.92]
+    [0.0, 0.08, 0.92]
   ],
   "model_name": "iris-classifier",
   "model_version": "v1",
@@ -284,25 +284,25 @@ curl -X POST http://<ENDPOINT>/predict \
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `MODEL_PATH` | `/app/models/model.pkl` | Path to the serialised model file |
-| `MODEL_VERSION` | `v1` | Current model version identifier |
-| `MODEL_NAME` | `iris-classifier` | Human-readable model name |
-| `SERVER_PORT` | `8080` | Server listen port |
-| `LOG_LEVEL` | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
+| Variable        | Default                 | Description                                 |
+| --------------- | ----------------------- | ------------------------------------------- |
+| `MODEL_PATH`    | `/app/models/model.pkl` | Path to the serialised model file           |
+| `MODEL_VERSION` | `v1`                    | Current model version identifier            |
+| `MODEL_NAME`    | `iris-classifier`       | Human-readable model name                   |
+| `SERVER_PORT`   | `8080`                  | Server listen port                          |
+| `LOG_LEVEL`     | `INFO`                  | Logging level (DEBUG, INFO, WARNING, ERROR) |
 
 ### Terraform Variables
 
 See [`terraform/variables.tf`](terraform/variables.tf) for the full list of configurable parameters. Key variables:
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `cluster_version` | `1.29` | EKS Kubernetes version |
-| `node_instance_types` | `["t3.medium"]` | Worker node instance types |
-| `node_min_size` | `1` | Minimum worker nodes |
-| `node_max_size` | `5` | Maximum worker nodes |
-| `hpa_cpu_target` | `60` | CPU utilisation target for HPA |
+| Variable              | Default         | Description                    |
+| --------------------- | --------------- | ------------------------------ |
+| `cluster_version`     | `1.29`          | EKS Kubernetes version         |
+| `node_instance_types` | `["t3.medium"]` | Worker node instance types     |
+| `node_min_size`       | `1`             | Minimum worker nodes           |
+| `node_max_size`       | `5`             | Maximum worker nodes           |
+| `hpa_cpu_target`      | `60`            | CPU utilisation target for HPA |
 
 ---
 
@@ -323,15 +323,15 @@ For a detailed explanation of every component, architecture decision, and how ea
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| **Cloud** | AWS (EKS, ECR, VPC, IAM) | Managed Kubernetes + container registry |
-| **IaC** | Terraform | Infrastructure provisioning |
-| **Container** | Docker | Application containerisation |
-| **Orchestration** | Kubernetes | Workload scheduling and scaling |
-| **Runtime** | FastAPI + Uvicorn | High-performance async inference server |
-| **ML** | scikit-learn | Model training and inference |
-| **Monitoring** | Prometheus | Metrics collection |
+| Layer             | Technology               | Purpose                                 |
+| ----------------- | ------------------------ | --------------------------------------- |
+| **Cloud**         | AWS (EKS, ECR, VPC, IAM) | Managed Kubernetes + container registry |
+| **IaC**           | Terraform                | Infrastructure provisioning             |
+| **Container**     | Docker                   | Application containerisation            |
+| **Orchestration** | Kubernetes               | Workload scheduling and scaling         |
+| **Runtime**       | FastAPI + Uvicorn        | High-performance async inference server |
+| **ML**            | scikit-learn             | Model training and inference            |
+| **Monitoring**    | Prometheus               | Metrics collection                      |
 
 ---
 
